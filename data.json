@@ -1,0 +1,59 @@
+{
+  "site": {
+    "name": "Diane",
+    "title": "Diane | Cosplayer",
+    "description": "Diane – cosplayer. Resmi profil ve bağlantılar.",
+    "year": "2026",
+    "locale": "tr"
+  },
+  "branding": {
+    "logo": "ダイアン",
+    "logoSubtitle": "COSPLAYER",
+    "favicon": "assets/favicon.svg"
+  },
+  "profile": {
+    "name": "Diane",
+    "username": "ダイアン",
+    "avatar": "",
+    "avatarFallback": "D",
+    "verified": false,
+    "description": "Cosplayer"
+  },
+  "background": {
+    "image": "",
+    "blur": 0,
+    "darkness": 18,
+    "saturation": 100,
+    "zoom": 1,
+    "positionX": 50,
+    "positionY": 50,
+    "fixed": true
+  },
+  "theme": {
+    "background": "#3a1240",
+    "surface": "#5a1d5c",
+    "text": "#FFFFFF",
+    "muted": "#f6cfe6",
+    "accent": "#ffb3da",
+    "border": "rgba(255,255,255,0.24)"
+  },
+  "navigation": {
+    "home": "Ana Sayfa",
+    "accounts": "Hesaplar",
+    "accountsEyebrow": "BAĞLANTILAR",
+    "accountsTitle": "Bizi takip edin",
+    "accountsDescription": "Diane'in tüm bağlantıları tek bir yerde."
+  },
+  "home": {
+    "discoverText": "Tüm sosyal medya hesaplarımı keşfetmek için Hesaplar sayfasını ziyaret et.",
+    "discoverLabel": "Hesapları görüntüle"
+  },
+  "accounts": [],
+  "emptyAccountsText": "Bağlantılar yakında burada olacak.",
+  "footer": {
+    "copyright": "© {year} Diane. Tüm hakları saklıdır.",
+    "poweredBy": "Powered by",
+    "poweredByName": "www.eternalproduction.net",
+    "poweredByUrl": "https://www.eternalproduction.net"
+  }
+}
