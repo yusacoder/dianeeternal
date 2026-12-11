@@ -8,13 +8,13 @@
   },
   "branding": {
     "logo": "ダイアン",
-    "logoSubtitle": "DİANE",
+    "logoSubtitle": "COSPLAYER",
     "favicon": "assets/favicon.svg"
   },
   "profile": {
     "name": "Diane",
     "username": "ダイアン",
-    "avatar": "",
+    "avatar": "https://scontent.cdninstagram.com/v/t51.82787-19/846430654_17911690401499686_7420374402156591306_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=110&ig_cache_key=GL6BczImSrVnlqI-AMr48TQ0d-pmbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=uT8Z_3W6E24Q7kNvwGfpWk5&_nc_oc=AdpoJ3jQhXYGl6C4KU06DlfSUF3ki7ldXhKRi-AfjJPMAZ-NzTR5Rpmzkt65skoGDDE&_nc_zt=24&_nc_ht=scontent.cdninstagram.com&_nc_gid=s1SWq8hMxHn7dxi_6HzEDw&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQIVAgAAAA&oh=00_AQWqRcd60GaGlv2bjEX26nI2X6tuTWi7EXIj4oKQeZI1bA&oe=6B2220F3",
     "avatarFallback": "D",
     "verified": false,
     "description": "Cosplayer"
