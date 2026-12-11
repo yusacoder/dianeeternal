@@ -8,7 +8,7 @@
   },
   "branding": {
     "logo": "ダイアン",
-    "logoSubtitle": "COSPLAYER",
+    "logoSubtitle": "DİANE",
     "favicon": "assets/favicon.svg"
   },
   "profile": {
@@ -41,14 +41,43 @@
     "home": "Ana Sayfa",
     "accounts": "Hesaplar",
     "accountsEyebrow": "BAĞLANTILAR",
-    "accountsTitle": "Bizi takip edin",
+    "accountsTitle": "Beni takip edin",
     "accountsDescription": "Diane'in tüm bağlantıları tek bir yerde."
   },
   "home": {
     "discoverText": "Tüm sosyal medya hesaplarımı keşfetmek için Hesaplar sayfasını ziyaret et.",
     "discoverLabel": "Hesapları görüntüle"
   },
-  "accounts": [],
+  "accounts": [
+    {
+      "name": "Instagram",
+      "platform": "instagram",
+      "username": "@dianescos",
+      "url": "https://www.instagram.com/dianescos/",
+      "icon": "instagram"
+    },
+    {
+      "name": "TikTok",
+      "platform": "tiktok",
+      "username": "@dianex3__",
+      "url": "https://www.tiktok.com/@dianex3__",
+      "icon": "tiktok"
+    },
+    {
+      "name": "Kick",
+      "platform": "kick",
+      "username": "@dianex3",
+      "url": "https://kick.com/dianex3",
+      "icon": "kick"
+    },
+    {
+      "name": "Spotify",
+      "platform": "spotify",
+      "username": "Diane",
+      "url": "https://open.spotify.com/user/31bffz3nmkdgzyimclfspzibv3ry",
+      "icon": "spotify"
+    }
+  ],
   "emptyAccountsText": "Bağlantılar yakında burada olacak.",
   "footer": {
     "copyright": "© {year} Diane. Tüm hakları saklıdır.",
