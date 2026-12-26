@@ -19,7 +19,7 @@ module.exports = async function handler(req,res) {
     const approved=cms.publicProjection(JSON.parse(Buffer.concat(chunks).toString("utf8")),HOST);
     if (!approved) return res.status(503).json({error:"Invalid approved content"});
     // Return only content; no revision metadata, owner IDs, drafts or server credentials.
-    return res.status(200).json({content:approved});
+    return res.status(200).json(approved);
   } catch (_) {return res.status(503).json({error:"Approved content unavailable"});}
   finally {clearTimeout(timer);}
 };

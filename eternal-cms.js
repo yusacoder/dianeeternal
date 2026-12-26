@@ -39,10 +39,17 @@
       cards:c.cards.map(function(k){return {title:k.title,description:k.description,image:k.image,url:k.url};}),
       pages:c.pages.map(function(p){return {title:p.title,text:p.text};})};
   }
+  var overrideFields = new Set(["name","bio","avatar","background","color","surface","zoom","x","y","blur","shade","socials","cards","pages","template","mobile","mobileBackground","mobileX","mobileY","mobileZoom","desktop","desktopBackground","desktopX","desktopY","desktopZoom"]);
+  function approved(value) {
+    if(!value || !Array.isArray(value.overrides) || value.overrides.length > 30 ||
+      !value.overrides.every(function(k){return typeof k==="string"&&overrideFields.has(k);}))return null;
+    var c=content(value.content);
+    return c?{content:c,overrides:Array.from(new Set(value.overrides))}:null;
+  }
   function publicProjection(value, host) {
     var s = value && value.site;
     if (!s || s.host !== host || !uuid.test(String(s.id || "")) || !uuid.test(String(s.revisionId || ""))) return null;
-    return content(s.content);
+    return approved({content:s.content,overrides:value.overrides});
   }
   function image(id) { return typeof id === "string" && uuid.test(id) ? portal + "/api/partner-media/" + encodeURIComponent(id) : ""; }
   function platform(value) {
@@ -57,88 +64,110 @@
     var known = {instagram:"fa-brands fa-instagram",tiktok:"fa-brands fa-tiktok",youtube:"fa-brands fa-youtube",discord:"fa-brands fa-discord",spotify:"fa-brands fa-spotify",kick:"fa-solid fa-bolt",threads:"fa-brands fa-threads",x:"fa-brands fa-x-twitter",pinterest:"fa-brands fa-pinterest",github:"fa-brands fa-github",twitch:"fa-brands fa-twitch",whatsapp:"fa-brands fa-whatsapp",telegram:"fa-brands fa-telegram"};
     return known[p] || "fa-solid fa-globe";
   }
-  function applyCosplay(data, c) {
-    // No trust, level, branding, verified mark, navigation or sponsors from central content.
-    if (!c) return data;
-    var oldName=data.site.name; data.site.title=typeof data.site.title==="string"&&oldName&&data.site.title.includes(oldName)?data.site.title.replace(oldName,c.name):c.name; data.site.name=c.name; data.site.description=c.bio;
-    data.profile.name=c.name; data.profile.description=c.bio; data.profile.avatarFallback=c.name.slice(0,1);
-    if (c.avatar) data.profile.avatar=image(c.avatar); // null preserves legacy asset until migration/import
-    if (c.background) data.background.image=image(c.background);
-    data.background.blur=c.blur; data.background.darkness=c.shade;
-    data.background.zoom=Math.min(1.5,c.zoom); data.background.positionX=c.x; data.background.positionY=c.y;
-    data.theme.accent=c.color; data.theme.surface=c.surface;
-    data.accounts=c.socials.map(function(s){var p=platform(s.url);return {name:s.label,platform:s.label,username:"",url:s.url,icon:p};});
+  function applyCosplay(data, revision) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name")){var oldName=data.site.name;data.site.title=typeof data.site.title==="string"&&oldName&&data.site.title.includes(oldName)?data.site.title.replace(oldName,c.name):c.name;data.site.name=c.name;data.profile.name=c.name;data.profile.avatarFallback=c.name.slice(0,1);}
+    if(has("bio")){data.site.description=c.bio;data.profile.description=c.bio;}
+    if(has("avatar")&&c.avatar)data.profile.avatar=image(c.avatar);
+    if(has("background")&&c.background)data.background.image=image(c.background);
+    if(has("blur"))data.background.blur=c.blur;
+    if(has("shade"))data.background.darkness=c.shade;
+    if(has("zoom"))data.background.zoom=Math.min(1.5,c.zoom);
+    if(has("x"))data.background.positionX=c.x;
+    if(has("y"))data.background.positionY=c.y;
+    if(has("color"))data.theme.accent=c.color;
+    if(has("surface"))data.theme.surface=c.surface;
+    if(has("socials"))data.accounts=c.socials.map(function(s){var p=platform(s.url);return {name:s.label,platform:s.label,username:"",url:s.url,icon:p};});
     return data;
   }
-  function applyRuby(data, c) {
-    if (!c) return data;
-    data.profile.name=c.name; data.profile.description=c.bio;
-    if (c.avatar) data.profile.avatar=image(c.avatar);
-    if (c.background) data.appearance.backgroundImage=image(c.background);
-    data.appearance.backgroundBlur=c.blur; data.appearance.backgroundDarkness=c.shade/100;
-    data.appearance.backgroundZoom=c.zoom; data.appearance.accentColor=c.color;
-    data.socials.items=c.socials.map(function(s){return {name:s.label,icon:icon(platform(s.url)),url:s.url};});
-    data.socials.enabled=data.socials.items.length>0;
-    // Admin badges, tasks, about, company and navbar are intentionally unchanged.
+  function applyRuby(data, revision) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name"))data.profile.name=c.name;
+    if(has("bio"))data.profile.description=c.bio;
+    if(has("avatar")&&c.avatar)data.profile.avatar=image(c.avatar);
+    if(has("background")&&c.background)data.appearance.backgroundImage=image(c.background);
+    if(has("blur"))data.appearance.backgroundBlur=c.blur;
+    if(has("shade"))data.appearance.backgroundDarkness=c.shade/100;
+    if(has("zoom"))data.appearance.backgroundZoom=c.zoom;
+    if(has("color"))data.appearance.accentColor=c.color;
+    if(has("socials")){data.socials.items=c.socials.map(function(s){return {name:s.label,icon:icon(platform(s.url)),url:s.url};});data.socials.enabled=data.socials.items.length>0;}
     return data;
   }
-  function applyKone(data, c) {
-    if (!c) return data;
-    data.name=c.name; data.bio=c.bio;
-    if (c.avatar) data.logo=image(c.avatar);
-    // The legacy site has 16 links (one mailto). Existing central 12-item HTTPS-only schema
-    // cannot represent these losslessly. Keep all legacy accounts, sponsor/dub links and theme.
+  function applyKone(data, revision) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name"))data.name=c.name;
+    if(has("bio"))data.bio=c.bio;
+    if(has("avatar")&&c.avatar)data.logo=image(c.avatar);
+    // Legacy site has 16 links (one mailto); retain all original accounts.
     return data;
   }
-  function applyGissy(data,c) {
-    if(!c)return data;
-    data.profile.name=c.name;
-    // The centrally edited bio is Turkish; preserve original English copy.
-    if(data.profile.bio&&typeof data.profile.bio==="object")data.profile.bio.tr=c.bio;
-    else data.profile.bio=c.bio;
-    if(c.avatar)data.profile.avatarUrl=image(c.avatar);
-    if(c.background)data.background.imageUrl=image(c.background);
-    data.background.blur=c.blur;data.background.overlayOpacity=c.shade;
-    data.background.position=c.x+"% "+c.y+"%";
-    // Existing bilingual metadata, non-link Discord label, reporting and dubbing projects remain untouched.
+  function applyGissy(data,revision) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name"))data.profile.name=c.name;
+    if(has("bio")){if(data.profile.bio&&typeof data.profile.bio==="object")data.profile.bio.tr=c.bio;else data.profile.bio=c.bio;}
+    if(has("avatar")&&c.avatar)data.profile.avatarUrl=image(c.avatar);
+    if(has("background")&&c.background)data.background.imageUrl=image(c.background);
+    if(has("blur"))data.background.blur=c.blur;
+    if(has("shade"))data.background.overlayOpacity=c.shade;
+    if(has("x")||has("y")){
+      var old=String(data.background.position||"center").split(/\s+/),ox=old[0]||"center",oy=old[1]||"center";
+      data.background.position=(has("x")?c.x+"%":ox)+" "+(has("y")?c.y+"%":oy);
+    }
+    // Preserve English, reporting, dubbing projects and original social metadata.
     return data;
   }
-  function applySenpai(data,c) {
-    if(!c)return data;
-    data.profile.name=c.name;data.profile.bio=c.bio;data.profile.avatarFallback=c.name.slice(0,1);
-    if(c.avatar)data.profile.photoUrl=image(c.avatar);
-    if(c.background)data.background.image=image(c.background);
-    data.background.blur=c.blur;data.background.shade=c.shade/100;data.background.zoom=Math.min(2.5,c.zoom);
-    data.background.positionX=c.x;data.background.positionY=c.y;
-    data.theme.accent=c.color;data.theme.surface=c.surface;
-    data.accounts=c.socials.map(function(s,i){var p=platform(s.url);return {name:s.label,platform:p,username:s.label,icon:p,url:s.url,visible:true,order:i+1};});
+  function applySenpai(data,revision) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name")){data.profile.name=c.name;data.profile.avatarFallback=c.name.slice(0,1);}
+    if(has("bio"))data.profile.bio=c.bio;
+    if(has("avatar")&&c.avatar)data.profile.photoUrl=image(c.avatar);
+    if(has("background")&&c.background)data.background.image=image(c.background);
+    if(has("blur"))data.background.blur=c.blur;
+    if(has("shade"))data.background.shade=c.shade/100;
+    if(has("zoom"))data.background.zoom=Math.min(2.5,c.zoom);
+    if(has("x"))data.background.positionX=c.x;
+    if(has("y"))data.background.positionY=c.y;
+    if(has("color"))data.theme.accent=c.color;
+    if(has("surface"))data.theme.surface=c.surface;
+    if(has("socials"))data.accounts=c.socials.map(function(s,i){var p=platform(s.url);return {name:s.label,platform:p,username:s.label,icon:p,url:s.url,visible:true,order:i+1};});
     return data;
   }
-  function applyTeigu(data,c,isTurkish) {
-    if(!c)return data;
-    data.profile.name=c.name;if(isTurkish)data.profile.description=c.bio;
-    if(c.avatar)data.profile.avatar=image(c.avatar);
-    if(c.background)data.appearance.backgroundImage=image(c.background);
-    data.appearance.backgroundBlur=c.blur;data.appearance.backgroundDarkness=c.shade/100;
-    data.appearance.backgroundZoom=c.zoom;data.appearance.accentColor=c.color;
-    // Keep localized original socials, about/tasks/company/badges.
+  function applyTeigu(data,revision,isTurkish) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name"))data.profile.name=c.name;
+    if(has("bio")&&isTurkish)data.profile.description=c.bio;
+    if(has("avatar")&&c.avatar)data.profile.avatar=image(c.avatar);
+    if(has("background")&&c.background)data.appearance.backgroundImage=image(c.background);
+    if(has("blur"))data.appearance.backgroundBlur=c.blur;
+    if(has("shade"))data.appearance.backgroundDarkness=c.shade/100;
+    if(has("zoom"))data.appearance.backgroundZoom=c.zoom;
+    if(has("color"))data.appearance.accentColor=c.color;
     return data;
   }
-  function applyMtg(data,c) {
-    if(!c)return data;
-    data.profile.name=c.name;data.profile.bio=c.bio;
-    if(c.avatar)data.profile.avatarUrl=image(c.avatar);
-    if(c.background)data.theme.backgroundImageUrl=image(c.background);
-    data.theme.blurAmount=c.blur+"px";data.theme.brightness=(100-c.shade)+"%";
-    // English fallback/profile flags/report form and original link metadata preserved.
+  function applyMtg(data,revision) {
+    if(!revision)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name"))data.profile.name=c.name;
+    if(has("bio"))data.profile.bio=c.bio;
+    if(has("avatar")&&c.avatar)data.profile.avatarUrl=image(c.avatar);
+    if(has("background")&&c.background)data.theme.backgroundImageUrl=image(c.background);
+    if(has("blur"))data.theme.blurAmount=c.blur+"px";
+    if(has("shade"))data.theme.brightness=(100-c.shade)+"%";
     return data;
   }
-  function applyRias(data,c) {
-    // Existing suspension policy remains authoritative; never overwrite sanctioned site data.
-    if(!c||data.suspension?.active)return data;
-    data.profile.name=c.name;data.profile.bio=c.bio;
-    if(c.avatar)data.profile.avatar=image(c.avatar);
-    data.links=c.socials.map(function(s){return {title:s.label,description:"",url:s.url,icon:platform(s.url),image:""};});
+  function applyRias(data,revision) {
+    if(!revision||data.suspension?.active)return data;
+    var c=revision.content,has=function(k){return revision.overrides.includes(k);};
+    if(has("name"))data.profile.name=c.name;
+    if(has("bio"))data.profile.bio=c.bio;
+    if(has("avatar")&&c.avatar)data.profile.avatar=image(c.avatar);
+    if(has("socials"))data.links=c.socials.map(function(s){return {title:s.label,description:"",url:s.url,icon:platform(s.url),image:""};});
     return data;
   }
   async function read() {
@@ -147,7 +176,7 @@
     try {
       var r=await fetch("/api/eternal-content",{cache:"no-store",credentials:"omit",redirect:"error",signal:ctrl.signal});
       if (!r.ok) return null;
-      return content((await r.json()).content);
+      return approved(await r.json());
     } catch (_) { return null; } finally { clearTimeout(timer); }
   }
   return {portal:portal,content:content,publicProjection:publicProjection,read:read,
